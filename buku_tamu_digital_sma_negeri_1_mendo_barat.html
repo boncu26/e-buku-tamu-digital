@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tamu Digital - SMA Negeri 1 Mendo Barat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a8a',
+                            900: '#172554',
+                            950: '#0f172a',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Kop Surat Print Styling */
+        .kop-surat-border {
+            border-bottom: 3px solid #000;
+            position: relative;
+        }
+        .kop-surat-border::after {
+            content: '';
+            display: block;
+            border-bottom: 1px solid #000;
+            margin-top: 2px;
+        }
+
+        /* Print Media Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 15mm;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .print-card-clean {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* Specific mode when printing QR Poster */
+            body.printing-qr #app-wrapper > *:not(#qr-poster-print-area) {
+                display: none !important;
+            }
+            body.printing-qr #qr-poster-print-area {
+                display: flex !important;
+            }
+            body:not(.printing-qr) #qr-poster-print-area {
+                display: none !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        #qr-poster-print-area {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-navy-800 selection:text-white">
+
+    <div id="app-wrapper" class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Mobile Header -->
+        <header class="lg:hidden no-print bg-navy-800 text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center border-2 border-gold-400 shadow-sm shrink-0">
+                    <!-- Inline SVG Logo Sekolah -->
+                    <svg class="w-6 h-6 text-navy-800" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L3 6.5v5.1c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6.5L12 2zm0 2.2l7 3.5v3.9c0 4.5-3 8.8-7 10-4-1.2-7-5.5-7-10V7.7l7-3.5z"/>
+                        <path d="M12 7l-4 2.2v1.6l4 2.2 4-2.2V9.2L12 7zm0 3.3l-2-1.1 2-1.1 2 1.1-2 1.1zM8 12.2v2.3l4 2.2 4-2.2v-2.3l-4 2.2-4-2.2z"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-bold text-sm tracking-tight">SMAN 1 Mendo Barat</h1>
+                    <p class="text-[11px] text-sky-200">Buku Tamu Digital</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-navy-900 hover:bg-blue-900 text-white transition" aria-label="Menu">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Backdrop (Mobile) -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden no-print"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-50 w-72 bg-navy-800 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl shrink-0">
+            <div>
+                <!-- School Identity Header -->
+                <div class="p-6 border-b border-blue-700/60 bg-navy-900/40">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center border-2 border-gold-400 shadow-lg shrink-0">
+                            <svg class="w-7 h-7 text-navy-800" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L3 6.5v5.1c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6.5L12 2zm0 2.2l7 3.5v3.9c0 4.5-3 8.8-7 10-4-1.2-7-5.5-7-10V7.7l7-3.5z"/>
+                                <path d="M12 7l-4 2.2v1.6l4 2.2 4-2.2V9.2L12 7zm0 3.3l-2-1.1 2-1.1 2 1.1-2 1.1zM8 12.2v2.3l4 2.2 4-2.2v-2.3l-4 2.2-4-2.2z"/>
+                            </svg>
+                        </div>
+                        <div class="overflow-hidden">
+                            <h1 class="font-bold text-base leading-snug tracking-tight text-white">SMA Negeri 1<br>Mendo Barat</h1>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                                <p class="text-[11px] font-medium text-sky-200 uppercase tracking-wider">Buku Tamu Digital</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="p-4 space-y-1.5">
+                    <p class="px-3 text-[10px] font-semibold text-sky-300/80 uppercase tracking-widest mb-2">Menu Utama</p>
+                    
+                    <button onclick="switchPage('dashboard')" data-page="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard / Beranda</span>
+                    </button>
+
+                    <button onclick="switchPage('registrasi')" data-page="registrasi" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200">
+                        <i class="fa-solid fa-user-plus w-5 text-center"></i>
+                        <span>Registrasi & QR Code</span>
+                    </button>
+
+                    <button onclick="switchPage('riwayat')" data-page="riwayat" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                        <span>Riwayat Kunjungan</span>
+                        <span id="badge-aktif" class="ml-auto bg-gold-500 text-navy-950 text-[11px] font-bold px-2 py-0.5 rounded-full hidden">0</span>
+                    </button>
+
+                    <button onclick="switchPage('laporan')" data-page="laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200">
+                        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+                        <span>Laporan Kunjungan</span>
+                    </button>
+
+                    <div class="pt-4 mt-4 border-t border-blue-700/60">
+                        <p class="px-3 text-[10px] font-semibold text-sky-300/80 uppercase tracking-widest mb-2">Konfigurasi</p>
+                        <button onclick="switchPage('pengaturan')" data-page="pengaturan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200">
+                            <i class="fa-solid fa-gear w-5 text-center"></i>
+                            <span>Pejabat & Sekolah</span>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-blue-700/60 bg-navy-900/30">
+                <div class="flex items-center gap-3 px-2 py-1.5">
+                    <div class="w-9 h-9 rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-200">
+                        <i class="fa-solid fa-user-shield text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p id="sidebar-petugas-nama" class="text-xs font-semibold text-white truncate">Petugas Resepsionis</p>
+                        <p class="text-[11px] text-sky-300">Meja Piket Utama</p>
+                    </div>
+                </div>
+                <div class="mt-3 text-[10px] text-center text-sky-300/60">
+                    &copy; 2026 SMAN 1 Mendo Barat • Bangka
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+            
+            <!-- Top Bar (Desktop) -->
+            <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+                <div>
+                    <h2 id="page-title" class="text-xl sm:text-2xl font-bold text-navy-900">Dashboard</h2>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">Ringkasan aktivitas kunjungan tamu SMA Negeri 1 Mendo Barat</p>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center gap-2.5 text-sm">
+                        <i class="fa-regular fa-calendar text-navy-800"></i>
+                        <span id="live-date" class="font-medium text-slate-700"></span>
+                        <span class="text-slate-300">|</span>
+                        <span id="live-clock" class="font-bold text-navy-800 tabular-nums"></span>
+                    </div>
+                    <button onclick="switchPage('registrasi')" class="hidden sm:inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tamu Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+            <section id="page-dashboard" class="page-section space-y-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-sky-50 rounded-bl-full -mr-4 -mt-4"></div>
+                        <div class="relative flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tamu Hari Ini</p>
+                                <h3 id="stat-today" class="text-3xl font-extrabold text-navy-900 mt-2">0</h3>
+                                <p class="text-xs text-sky-600 font-medium mt-1"><i class="fa-solid fa-calendar-day mr-1"></i>Kunjungan hari ini</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl shadow-inner">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4"></div>
+                        <div class="relative flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tamu Bulan Ini</p>
+                                <h3 id="stat-month" class="text-3xl font-extrabold text-navy-900 mt-2">0</h3>
+                                <p class="text-xs text-blue-600 font-medium mt-1"><i class="fa-solid fa-calendar-days mr-1"></i>Bulan berjalan</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-navy-800 flex items-center justify-center text-xl shadow-inner">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-4 -mt-4"></div>
+                        <div class="relative flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sedang Berkunjung</p>
+                                <h3 id="stat-active" class="text-3xl font-extrabold text-amber-600 mt-2">0</h3>
+                                <p class="text-xs text-amber-600 font-medium mt-1"><i class="fa-solid fa-circle-dot mr-1 animate-pulse"></i>Belum checkout</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+                                <i class="fa-solid fa-user-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-navy-800 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-28 h-28 bg-white/5 rounded-bl-full -mr-6 -mt-6"></div>
+                        <div class="relative flex items-start justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Total Keseluruhan</p>
+                                <h3 id="stat-total" class="text-3xl font-extrabold text-white mt-2">0</h3>
+                                <p class="text-xs text-gold-400 font-medium mt-1"><i class="fa-solid fa-database mr-1"></i>Tercatat di sistem</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-white/10 text-gold-400 flex items-center justify-center text-xl border border-white/15">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & Quick Info -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Chart Card -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Statistik Berdasarkan Kategori Tamu</h3>
+                                <p class="text-xs text-slate-500">Distribusi total kunjungan berdasarkan latar belakang tamu</p>
+                            </div>
+                            <span class="text-xs font-semibold bg-sky-50 text-navy-800 px-3 py-1 rounded-full border border-sky-100">Grafik Live</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="kategoriChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action QR Card -->
+                    <div class="bg-gradient-to-br from-navy-800 to-navy-950 rounded-2xl p-6 text-white shadow-md flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-xs font-medium text-gold-400 mb-4">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>Akses Cepat</span>
+                            </div>
+                            <h3 class="text-lg font-bold leading-snug">Registrasi Mandiri Tamu via QR Code</h3>
+                            <p class="text-sm text-sky-200/90 mt-2 leading-relaxed">
+                                Tamu dapat memindai QR Code di meja piket menggunakan kamera HP untuk mengisi buku tamu secara mandiri tanpa antre.
+                            </p>
+                        </div>
+                        <div class="mt-6 flex flex-col gap-2.5">
+                            <button onclick="switchPage('registrasi'); switchRegTab('qr')" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>Tampilkan QR Code</span>
+                            </button>
+                            <button onclick="switchPage('laporan')" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition flex items-center justify-center gap-2 border border-white/15">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak Laporan Resmi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent 5 Guests Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">5 Kunjungan Terbaru</h3>
+                            <p class="text-xs text-slate-500">Daftar tamu terakhir yang melakukan registrasi</p>
+                        </div>
+                        <button onclick="switchPage('riwayat')" class="text-xs font-semibold text-navy-800 hover:text-sky-600 flex items-center gap-1">
+                            <span>Lihat Semua</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                                <tr>
+                                    <th class="px-6 py-3">Tamu</th>
+                                    <th class="px-6 py-3">Kategori</th>
+                                    <th class="px-6 py-3">Bertemu Dengan</th>
+                                    <th class="px-6 py-3">Waktu Masuk</th>
+                                    <th class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-recent-tbody" class="divide-y divide-slate-100">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 2: REGISTRASI & QR CODE ==================== -->
+            <section id="page-registrasi" class="page-section hidden space-y-6">
+                <!-- Tabs -->
+                <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm inline-flex w-full sm:w-auto">
+                    <button id="tab-btn-form" onclick="switchRegTab('form')" class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-navy-800 text-white shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Form Registrasi Tamu</span>
+                    </button>
+                    <button id="tab-btn-qr" onclick="switchRegTab('qr')" class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>QR Code Registrasi</span>
+                    </button>
+                </div>
+
+                <!-- Tab 1: Form Registrasi -->
+                <div id="reg-tab-form" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="mb-5 pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900 text-lg">Formulir Identitas & Tujuan Kunjungan</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Silakan lengkapi data diri dengan benar. Kolom bertanda <span class="text-red-500">*</span> wajib diisi.</p>
+                        </div>
+
+                        <form id="guest-form" onsubmit="handleGuestSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                                    <input type="text" id="input-nama" required placeholder="Contoh: Drs. Ahmad Subarjo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIK / No. KTP <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                                    <input type="text" id="input-nik" maxlength="16" placeholder="1901xxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Instansi / Alamat <span class="text-red-500">*</span></label>
+                                    <input type="text" id="input-instansi" required placeholder="Contoh: Desa Petaling / Dinas Pendidikan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. HP / WhatsApp <span class="text-red-500">*</span></label>
+                                    <input type="tel" id="input-hp" required placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Tamu <span class="text-red-500">*</span></label>
+                                    <select id="input-kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                        <option value="" disabled selected>-- Pilih Kategori --</option>
+                                        <option value="Orang Tua/Wali">Orang Tua / Wali Murid</option>
+                                        <option value="Dinas/Instansi">Dinas / Instansi Pemerintah</option>
+                                        <option value="Alumni">Alumni</option>
+                                        <option value="Umum/Lainnya">Umum / Lainnya</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bertemu Dengan <span class="text-red-500">*</span></label>
+                                    <select id="input-bertemu" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition">
+                                        <option value="" disabled selected>-- Pilih Tujuan Orang --</option>
+                                        <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                        <option value="Wakasek Humas">Wakasek Bidang Humas</option>
+                                        <option value="Wakasek Kurikulum">Wakasek Bidang Kurikulum</option>
+                                        <option value="Wakasek Kesiswaan">Wakasek Bidang Kesiswaan</option>
+                                        <option value="Wakasek Sarpras">Wakasek Bidang Sarpras</option>
+                                        <option value="Guru / Wali Kelas">Guru / Wali Kelas / BK</option>
+                                        <option value="Tata Usaha (TU)">Staf Tata Usaha (TU)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tujuan / Keperluan Kunjungan <span class="text-red-500">*</span></label>
+                                <textarea id="input-tujuan" required rows="3" placeholder="Jelaskan secara singkat keperluan kunjungan Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 transition"></textarea>
+                            </div>
+
+                            <div class="pt-3 flex flex-col sm:flex-row gap-3">
+                                <button type="submit" class="flex-1 py-3 px-6 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Simpan & Dapatkan Kartu Kunjungan</span>
+                                </button>
+                                <button type="button" onclick="resetGuestForm()" class="py-3 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-sm transition">
+                                    Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Dokumentasi Foto Panel -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col">
+                        <div class="mb-4 pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900 text-lg">Dokumentasi Tamu</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Ambil foto langsung via kamera atau unggah foto.</p>
+                        </div>
+
+                        <div class="flex-1 flex flex-col items-center justify-center">
+                            <!-- Preview Container -->
+                            <div class="w-full aspect-[4/3] bg-slate-100 rounded-xl border-2 border-dashed border-slate-300 overflow-hidden relative flex items-center justify-center">
+                                <!-- Default Placeholder -->
+                                <div id="photo-placeholder" class="text-center p-4">
+                                    <i class="fa-solid fa-camera text-4xl text-slate-300 mb-2"></i>
+                                    <p class="text-xs text-slate-400 font-medium">Belum ada foto dokumentasi</p>
+                                </div>
+                                <!-- Live Video -->
+                                <video id="camera-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+                                <!-- Captured Preview -->
+                                <img id="photo-preview" src="" alt="Preview Foto Tamu" class="hidden w-full h-full object-cover">
+                                <!-- Hidden Canvas for capture -->
+                                <canvas id="camera-canvas" class="hidden"></canvas>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="w-full mt-4 space-y-2.5">
+                                <div id="camera-initial-btns" class="grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="startCamera()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+                                        <i class="fa-solid fa-video"></i>
+                                        <span>Buka Kamera</span>
+                                    </button>
+                                    <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer border border-slate-200">
+                                        <i class="fa-solid fa-upload"></i>
+                                        <span>Unggah File</span>
+                                        <input type="file" id="input-foto-file" accept="image/*" class="hidden" onchange="handleFilePhoto(event)">
+                                    </label>
+                                </div>
+
+                                <div id="camera-active-btns" class="hidden grid grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="capturePhoto()" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Ambil Foto</span>
+                                    </button>
+                                    <button type="button" onclick="stopCamera()" class="py-2.5 px-3 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-xmark"></i>
+                                        <span>Tutup</span>
+                                    </button>
+                                </div>
+
+                                <button type="button" id="btn-remove-photo" onclick="removePhoto()" class="hidden w-full py-2 px-3 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Hapus / Ulangi Foto</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 text-center mt-4">
+                            <i class="fa-solid fa-shield-halved mr-1"></i>Foto disimpan secara aman sebagai bukti dokumentasi kunjungan sekolah.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tab 2: QR Code Registrasi -->
+                <div id="reg-tab-qr" class="hidden">
+                    <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 shadow-sm max-w-2xl mx-auto text-center">
+                        <div class="inline-flex items-center gap-2 bg-sky-50 text-navy-800 border border-sky-200 px-4 py-1.5 rounded-full text-xs font-bold mb-4">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span>SCAN UNTUK REGISTRASI MANDIRI</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-navy-900">Buku Tamu Digital</h3>
+                        <p class="text-sm font-medium text-slate-500 mt-1">SMA Negeri 1 Mendo Barat</p>
+
+                        <div class="my-8 flex justify-center">
+                            <div class="p-5 bg-white rounded-3xl border-4 border-navy-800 shadow-xl inline-block">
+                                <div id="registration-qrcode" class="flex justify-center"></div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
+                            Arahkan kamera HP / Google Lens ke kode QR di atas untuk membuka langsung formulir pendaftaran tamu pada perangkat Anda.
+                        </p>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-2 max-w-md mx-auto mb-6">
+                            <input type="text" id="qr-link-input" readonly class="bg-transparent text-xs text-slate-600 flex-1 outline-none truncate font-mono">
+                            <button onclick="copyQrLink()" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold shrink-0 transition">
+                                <i class="fa-regular fa-copy mr-1"></i>Salin
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <button onclick="printQrPoster()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak Poster QR Code</span>
+                            </button>
+                            <button onclick="switchRegTab('form')" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>Kembali ke Form</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 3: RIWAYAT KUNJUNGAN ==================== -->
+            <section id="page-riwayat" class="page-section hidden space-y-5">
+                <!-- Filter Bar -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="filter-search" oninput="renderHistoryTable()" placeholder="Cari nama, instansi, tujuan..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800">
+                        </div>
+                        <div>
+                            <input type="date" id="filter-date" onchange="renderHistoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800">
+                        </div>
+                        <div>
+                            <select id="filter-kategori" onchange="renderHistoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800">
+                                <option value="">Semua Kategori</option>
+                                <option value="Orang Tua/Wali">Orang Tua/Wali</option>
+                                <option value="Dinas/Instansi">Dinas/Instansi</option>
+                                <option value="Alumni">Alumni</option>
+                                <option value="Umum/Lainnya">Umum/Lainnya</option>
+                            </select>
+                        </div>
+                        <button onclick="resetHistoryFilter()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset Filter</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3.5">Foto</th>
+                                    <th class="px-4 py-3.5">Waktu Masuk / Keluar</th>
+                                    <th class="px-4 py-3.5">Nama & Instansi</th>
+                                    <th class="px-4 py-3.5">Kategori & Tujuan</th>
+                                    <th class="px-4 py-3.5">Bertemu</th>
+                                    <th class="px-4 py-3.5">Status</th>
+                                    <th class="px-4 py-3.5 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody" class="divide-y divide-slate-100">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="history-empty" class="hidden py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i>
+                        <p class="text-sm font-medium">Tidak ada data kunjungan yang sesuai filter.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 4: LAPORAN KUNJUNGAN ==================== -->
+            <section id="page-laporan" class="page-section hidden space-y-6">
+                <!-- Controls (Hidden when printing) -->
+                <div class="no-print bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 max-w-xl">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+                                <input type="date" id="report-date-from" onchange="renderReport()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+                                <input type="date" id="report-date-to" onchange="renderReport()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="resetReportDates()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                Semua Data
+                            </button>
+                            <button onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Export CSV / Excel</span>
+                            </button>
+                            <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak Laporan / PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Printable Official Report Sheet -->
+                <div class="print-card-clean bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-[210mm] mx-auto">
+                    
+                    <!-- KOP SURAT RESMI -->
+                    <div class="kop-surat-border pb-3 mb-6">
+                        <div class="flex items-center justify-between gap-4">
+                            <!-- Logo Kiri (SVG Provinsi/Sekolah) -->
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+                                <svg class="w-16 h-16 text-navy-800" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L3 6.5v5.1c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6.5L12 2zm0 2.2l7 3.5v3.9c0 4.5-3 8.8-7 10-4-1.2-7-5.5-7-10V7.7l7-3.5z"/>
+                                    <path d="M12 7l-4 2.2v1.6l4 2.2 4-2.2V9.2L12 7zm0 3.3l-2-1.1 2-1.1 2 1.1-2 1.1zM8 12.2v2.3l4 2.2 4-2.2v-2.3l-4 2.2-4-2.2z"/>
+                                </svg>
+                            </div>
+                            <div class="text-center flex-1 leading-tight">
+                                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-black">Pemerintah Provinsi Kepulauan Bangka Belitung</p>
+                                <p class="text-xs sm:text-sm font-bold uppercase tracking-wide text-black">Dinas Pendidikan</p>
+                                <p class="text-[11px] sm:text-xs font-semibold uppercase text-black">Cabang Dinas Pendidikan Wilayah I</p>
+                                <h2 class="text-base sm:text-xl font-extrabold uppercase tracking-wider text-black mt-0.5">SMA Negeri 1 Mendo Barat</h2>
+                                <p id="kop-alamat" class="text-[10px] sm:text-[11px] text-slate-700 mt-1">Jl. Raya Mendo Barat, Kec. Mendo Barat, Kab. Bangka, Prov. Kep. Bangka Belitung 33173</p>
+                                <p id="kop-kontak" class="text-[10px] sm:text-[11px] text-slate-700">Email: sman1mendobarat@babelprov.go.id | Website: www.sman1mendobarat.sch.id</p>
+                            </div>
+                            <div class="w-16 sm:w-20 shrink-0 hidden sm:block"></div>
+                        </div>
+                    </div>
+
+                    <!-- Judul Laporan -->
+                    <div class="text-center mb-6">
+                        <h3 class="text-sm sm:text-base font-bold uppercase underline underline-offset-4 text-black">Laporan Rekapitulasi Buku Tamu Digital</h3>
+                        <p id="report-period-label" class="text-xs text-slate-700 mt-1.5 font-medium">Periode: Semua Data</p>
+                    </div>
+
+                    <!-- Tabel Rekapitulasi -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-black text-xs text-left">
+                            <thead>
+                                <tr class="bg-slate-100 text-black text-center">
+                                    <th class="border border-black px-2 py-2 w-8">No</th>
+                                    <th class="border border-black px-2 py-2 w-24">Tanggal & Jam</th>
+                                    <th class="border border-black px-2.5 py-2">Nama Tamu</th>
+                                    <th class="border border-black px-2.5 py-2">Asal Instansi / Alamat</th>
+                                    <th class="border border-black px-2 py-2">Kategori</th>
+                                    <th class="border border-black px-2.5 py-2">Bertemu & Keperluan</th>
+                                    <th class="border border-black px-2 py-2 w-20">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-tbody">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p id="report-summary-text" class="text-xs text-black font-medium mt-3">Total Kunjungan: 0 orang</p>
+
+                    <!-- Bagian Tanda Tangan Resmi -->
+                    <div class="mt-12 grid grid-cols-2 gap-8 text-xs sm:text-sm text-black break-inside-avoid">
+                        <!-- Kiri: Wakasek Humas -->
+                        <div class="text-center">
+                            <p>Mengetahui,</p>
+                            <p class="font-semibold">Wakil Kepala Sekolah Bidang Humas</p>
+                            <div class="h-20"></div>
+                            <p id="sign-humas-nama" class="font-bold underline underline-offset-2">H. Darmawan, S.Pd., M.M.</p>
+                            <p id="sign-humas-nip" class="text-xs mt-0.5">NIP. 19750412 200012 1 003</p>
+                        </div>
+
+                        <!-- Kanan: Petugas Penerima -->
+                        <div class="text-center">
+                            <p id="sign-date">Mendo Barat, 30 Desember 2026</p>
+                            <p class="font-semibold">Petugas Penerima / Resepsionis</p>
+                            <div class="h-20"></div>
+                            <p id="sign-petugas-nama" class="font-bold underline underline-offset-2">Siti Rahmawati, S.Kom.</p>
+                            <p id="sign-petugas-nip" class="text-xs mt-0.5">NIP. 19920815 201903 2 011</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== PAGE 5: PENGATURAN ==================== -->
+            <section id="page-pengaturan" class="page-section hidden">
+                <div class="max-w-3xl bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                    <div class="mb-6 pb-4 border-b border-slate-100">
+                        <h3 class="font-bold text-navy-900 text-lg">Pengaturan Pejabat & Identitas Sekolah</h3>
+                        <p class="text-xs text-slate-500 mt-1">Perubahan di sini akan otomatis tersinkronisasi ke Kop Surat dan bagian Tanda Tangan pada Laporan Kunjungan.</p>
+                    </div>
+
+                    <form onsubmit="saveSettings(event)" class="space-y-6">
+                        <!-- Wakasek Humas -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                            <h4 class="text-sm font-bold text-navy-800 flex items-center gap-2">
+                                <i class="fa-solid fa-user-tie"></i>
+                                <span>Wakil Kepala Sekolah Bidang Humas</span>
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+                                    <input type="text" id="set-humas-nama" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP</label>
+                                    <input type="text" id="set-humas-nip" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Petugas Penerima -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                            <h4 class="text-sm font-bold text-navy-800 flex items-center gap-2">
+                                <i class="fa-solid fa-headset"></i>
+                                <span>Petugas Penerima / Resepsionis</span>
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+                                    <input type="text" id="set-petugas-nama" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NUPTK</label>
+                                    <input type="text" id="set-petugas-nip" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Identitas Sekolah -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                            <h4 class="text-sm font-bold text-navy-800 flex items-center gap-2">
+                                <i class="fa-solid fa-school"></i>
+                                <span>Alamat & Kontak Sekolah (Kop Surat)</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+                                    <input type="text" id="set-sekolah-alamat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kontak (Email / Website / Telp)</label>
+                                    <input type="text" id="set-sekolah-kontak" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-800/30">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-2">
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Simpan Pengaturan</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODAL DETAIL TAMU ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-[fadeIn_0.2s_ease-out]">
+            <div class="bg-navy-800 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Kartu / Detail Kunjungan</h3>
+                    <p id="modal-guest-id" class="text-[11px] text-sky-200 font-mono mt-0.5"></p>
+                </div>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 max-h-[80vh] overflow-y-auto space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                    <img id="modal-foto" src="" alt="Foto Tamu" class="w-32 h-32 rounded-xl object-cover border-2 border-slate-200 shadow-sm shrink-0 bg-slate-100">
+                    <div class="flex-1 text-center sm:text-left min-w-0">
+                        <span id="modal-status-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5"></span>
+                        <h4 id="modal-nama" class="font-bold text-lg text-navy-900"></h4>
+                        <p id="modal-instansi" class="text-sm text-slate-600"></p>
+                        <p id="modal-hp" class="text-xs text-slate-500 mt-1"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i><span></span></p>
+                    </div>
+                    <div id="modal-qrcode" class="p-2 bg-white border border-slate-200 rounded-xl shrink-0"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <p class="text-slate-400 font-medium">NIK / No. KTP</p>
+                        <p id="modal-nik" class="font-semibold text-slate-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Kategori Tamu</p>
+                        <p id="modal-kategori" class="font-semibold text-slate-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Waktu Masuk</p>
+                        <p id="modal-masuk" class="font-semibold text-slate-700 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Waktu Keluar</p>
+                        <p id="modal-keluar" class="font-semibold text-slate-700 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <div class="text-xs space-y-2">
+                    <div>
+                        <p class="text-slate-400 font-medium">Bertemu Dengan</p>
+                        <p id="modal-bertemu" class="font-semibold text-navy-800 text-sm"></p>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 font-medium">Tujuan / Keperluan Kunjungan</p>
+                        <p id="modal-tujuan" class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold transition">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI HAPUS ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-800">Hapus Data Kunjungan?</h3>
+            <p class="text-sm text-slate-500 mt-1">Data tamu yang dihapus tidak dapat dikembalikan lagi.</p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Batal</button>
+                <button id="btn-confirm-delete" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition shadow-sm">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-navy-900 text-white px-5 py-3 rounded-xl shadow-xl border border-blue-700 flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-gold-400"></i>
+            <span id="toast-msg">Berhasil</span>
+        </div>
+    </div>
+
+    <!-- ==================== QR POSTER PRINT AREA ==================== -->
+    <div id="qr-poster-print-area" class="fixed inset-0 bg-white flex-col items-center justify-center p-12 text-center">
+        <div class="border-8 border-navy-800 rounded-3xl p-10 max-w-xl w-full flex flex-col items-center">
+            <svg class="w-20 h-20 text-navy-800 mb-3" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L3 6.5v5.1c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V6.5L12 2zm0 2.2l7 3.5v3.9c0 4.5-3 8.8-7 10-4-1.2-7-5.5-7-10V7.7l7-3.5z"/>
+                <path d="M12 7l-4 2.2v1.6l4 2.2 4-2.2V9.2L12 7zm0 3.3l-2-1.1 2-1.1 2 1.1-2 1.1zM8 12.2v2.3l4 2.2 4-2.2v-2.3l-4 2.2-4-2.2z"/>
+            </svg>
+            <h1 class="text-2xl font-extrabold text-navy-900 uppercase tracking-wide">SMA Negeri 1 Mendo Barat</h1>
+            <p class="text-sm font-semibold text-sky-700 uppercase tracking-widest mt-1">Aplikasi Buku Tamu Digital</p>
+            <div class="my-8 p-6 border-4 border-dashed border-navy-800 rounded-2xl">
+                <div id="poster-qrcode"></div>
+            </div>
+            <h2 class="text-xl font-bold text-black">SILAKAN SCAN QR CODE DI ATAS</h2>
+            <p class="text-sm text-slate-600 mt-2">Untuk melakukan registrasi kunjungan tamu secara mandiri melalui smartphone Anda.</p>
+            <p class="text-xs text-slate-400 mt-8 font-medium">Terima Kasih Atas Kunjungan Anda</p>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_KEY_GUESTS = 'sman1mb_buku_tamu_guests_v1';
+        const STORAGE_KEY_SETTINGS = 'sman1mb_buku_tamu_settings_v1';
+
+        // State
+        let guests = [];
+        let settings = {};
+        let kategoriChartInstance = null;
+        let currentStream = null;
+        let capturedPhotoDataUrl = '';
+        let deleteTargetId = null;
+
+        // Default Settings
+        const defaultSettings = {
+            humasNama: 'H. Darmawan, S.Pd., M.M.',
+            humasNip: '19750412 200012 1 003',
+            petugasNama: 'Siti Rahmawati, S.Kom.',
+            petugasNip: '19920815 201903 2 011',
+            sekolahAlamat: 'Jl. Raya Mendo Barat, Kec. Mendo Barat, Kab. Bangka, Prov. Kep. Bangka Belitung 33173',
+            sekolahKontak: 'Email: sman1mendobarat@babelprov.go.id | Website: www.sman1mendobarat.sch.id'
+        };
+
+        // Helper: Format Today Date ISO (YYYY-MM-DD)
+        function getTodayISO() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        // Helper: Format Indonesian Date Long
+        function formatIndonesianDate(dateObj = new Date()) {
+            const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            return `${dateObj.getDate()} ${bulan[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+        }
+
+        // Helper: Placeholder Avatar
+        function getAvatarPlaceholder(name) {
+            const initials = encodeURIComponent((name || 'T').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase());
+            return `https://placehold.co/150x150/1e3a8a/ffffff?text=${initials}`;
+        }
+
+        // Generate Initial Dummy Data
+        function getDummyGuests() {
+            const today = getTodayISO();
+            const yesterdayDate = new Date(Date.now() - 86400000);
+            const yStr = yesterdayDate.toISOString().split('T')[0];
+
+            return [
+                {
+                    id: 'TM-20261230-001',
+                    nama: 'Budi Santoso',
+                    nik: '1901051204880002',
+                    instansi: 'Dinas Pendidikan Prov. Kep. Babel',
+                    hp: '081271234567',
+                    kategori: 'Dinas/Instansi',
+                    bertemu: 'Kepala Sekolah',
+                    tujuan: 'Koordinasi program penguatan literasi dan akreditasi sekolah tahun 2027.',
+                    tanggal: today,
+                    jamMasuk: '08:15',
+                    jamKeluar: '',
+                    status: 'Berkunjung',
+                    foto: ''
+                },
+                {
+                    id: 'TM-20261230-002',
+                    nama: 'Ratna Dewi',
+                    nik: '',
+                    instansi: 'Orang Tua Siswa (Kelas XI IPA 1)',
+                    hp: '085268991122',
+                    kategori: 'Orang Tua/Wali',
+                    bertemu: 'Guru / Wali Kelas',
+                    tujuan: 'Konsultasi hasil belajar dan pengambilan rapor siswa.',
+                    tanggal: today,
+                    jamMasuk: '08:40',
+                    jamKeluar: '',
+                    status: 'Berkunjung',
+                    foto: ''
+                },
+                {
+                    id: 'TM-20261229-003',
+                    nama: 'Rizky Pratama',
+                    nik: '1901052309990001',
+                    instansi: 'Alumni Angkatan 2018',
+                    hp: '081367009876',
+                    kategori: 'Alumni',
+                    bertemu: 'Tata Usaha (TU)',
+                    tujuan: 'Legalisir ijazah dan SKHU untuk keperluan pendaftaran CPNS.',
+                    tanggal: yStr,
+                    jamMasuk: '10:05',
+                    jamKeluar: '10:35',
+                    status: 'Selesai',
+                    foto: ''
+                },
+                {
+                    id: 'TM-20261229-004',
+                    nama: 'Hendra Wijaya',
+                    nik: '',
+                    instansi: 'PT. Telkom Indonesia Bangka',
+                    hp: '081171002233',
+                    kategori: 'Umum/Lainnya',
+                    bertemu: 'Wakasek Sarpras',
+                    tujuan: 'Pengecekan jaringan fiber optik dan maintenance perangkat Wi-Fi sekolah.',
+                    tanggal: yStr,
+                    jamMasuk: '13:20',
+                    jamKeluar: '14:45',
+                    status: 'Selesai',
+                    foto: ''
+                },
+                {
+                    id: 'TM-20261228-005',
+                    nama: 'Suryati',
+                    nik: '',
+                    instansi: 'Desa Mendo, Mendo Barat',
+                    hp: '082181554433',
+                    kategori: 'Orang Tua/Wali',
+                    bertemu: 'Wakasek Kesiswaan',
+                    tujuan: 'Menyampaikan surat izin tidak masuk sekolah karena sakit.',
+                    tanggal: new Date(Date.now() - 172800000).toISOString().split('T')[0],
+                    jamMasuk: '07:50',
+                    jamKeluar: '08:10',
+                    status: 'Selesai',
+                    foto: ''
+                }
+            ];
+        }
+
+        // Load Data from LocalStorage
+        function loadData() {
+            try {
+                const storedGuests = localStorage.getItem(STORAGE_KEY_GUESTS);
+                guests = storedGuests ? JSON.parse(storedGuests) : getDummyGuests();
+                if (!storedGuests) saveGuests();
+
+                const storedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                settings = storedSettings ? { ...defaultSettings, ...JSON.parse(storedSettings) } : { ...defaultSettings };
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                guests = getDummyGuests();
+                settings = { ...defaultSettings };
+            }
+        }
+
+        function saveGuests() {
+            try {
+                localStorage.setItem(STORAGE_KEY_GUESTS, JSON.stringify(guests));
+            } catch (e) {
+                showToast('Gagal menyimpan ke penyimpanan browser (kapasitas penuh).', 'error');
+            }
+        }
+
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-date').textContent = formatIndonesianDate(now);
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('sign-date').textContent = `Mendo Barat, ${formatIndonesianDate(now)}`;
+        }
+
+        // Navigation
+        const pageMeta = {
+            dashboard: { title: 'Dashboard', subtitle: 'Ringkasan aktivitas kunjungan tamu SMA Negeri 1 Mendo Barat' },
+            registrasi: { title: 'Registrasi & QR Code', subtitle: 'Pendaftaran tamu baru secara mandiri atau melalui petugas piket' },
+            riwayat: { title: 'Riwayat Kunjungan', subtitle: 'Data lengkap seluruh tamu beserta dokumentasi dan status' },
+            laporan: { title: 'Laporan Kunjungan', subtitle: 'Pratinjau dokumen resmi siap cetak/PDF dan ekspor CSV' },
+            pengaturan: { title: 'Pejabat & Sekolah', subtitle: 'Konfigurasi identitas kop surat dan penanda tangan laporan' }
+        };
+
+        function switchPage(pageId) {
+            // Stop camera when leaving registrasi
+            if (pageId !== 'registrasi') stopCamera();
+
+            document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update Nav Styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.page === pageId) {
+                    btn.classList.add('bg-white/15', 'text-white', 'shadow-sm', 'border', 'border-white/10');
+                    btn.classList.remove('text-sky-100/80', 'hover:bg-white/10');
+                } else {
+                    btn.classList.remove('bg-white/15', 'text-white', 'shadow-sm', 'border', 'border-white/10');
+                    btn.classList.add('text-sky-100/80', 'hover:bg-white/10');
+                }
+            });
+
+            // Update Header Title
+            document.getElementById('page-title').textContent = pageMeta[pageId].title;
+            document.getElementById('page-subtitle').textContent = pageMeta[pageId].subtitle;
+
+            // Close mobile sidebar
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+
+            // Refresh Page Data
+            if (pageId === 'dashboard') renderDashboard();
+            if (pageId === 'riwayat') renderHistoryTable();
+            if (pageId === 'laporan') renderReport();
+            if (pageId === 'pengaturan') loadSettingsForm();
+            if (pageId === 'registrasi') generateRegistrationQR();
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            sb.classList.toggle('-translate-x-full');
+            bd.classList.toggle('hidden');
+        }
+
+        // Tabs on Registrasi Page
+        function switchRegTab(tab) {
+            const btnForm = document.getElementById('tab-btn-form');
+            const btnQr = document.getElementById('tab-btn-qr');
+            const tabForm = document.getElementById('reg-tab-form');
+            const tabQr = document.getElementById('reg-tab-qr');
+
+            if (tab === 'form') {
+                btnForm.className = 'flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-navy-800 text-white shadow-sm';
+                btnQr.className = 'flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                tabForm.classList.remove('hidden');
+                tabQr.classList.add('hidden');
+            } else {
+                stopCamera();
+                btnQr.className = 'flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-navy-800 text-white shadow-sm';
+                btnForm.className = 'flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+                tabQr.classList.remove('hidden');
+                tabForm.classList.add('hidden');
+                generateRegistrationQR();
+            }
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const today = getTodayISO();
+            const currentMonth = today.slice(0, 7); // YYYY-MM
+
+            const todayCount = guests.filter(g => g.tanggal === today).length;
+            const monthCount = guests.filter(g => g.tanggal.startsWith(currentMonth)).length;
+            const activeCount = guests.filter(g => g.status === 'Berkunjung').length;
+            const totalCount = guests.length;
+
+            document.getElementById('stat-today').textContent = todayCount;
+            document.getElementById('stat-month').textContent = monthCount;
+            document.getElementById('stat-active').textContent = activeCount;
+            document.getElementById('stat-total').textContent = totalCount;
+
+            // Update active badge on sidebar
+            const badge = document.getElementById('badge-aktif');
+            if (activeCount > 0) {
+                badge.textContent = activeCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Recent 5 Table
+            const recent = [...guests].slice(0, 5);
+            const tbody = document.getElementById('dashboard-recent-tbody');
+            tbody.innerHTML = recent.map(g => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="px-6 py-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${g.foto || getAvatarPlaceholder(g.nama)}" alt="${g.nama}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
+                            <div>
+                                <p class="font-semibold text-slate-800">${escapeHtml(g.nama)}</p>
+                                <p class="text-xs text-slate-500">${escapeHtml(g.instansi)}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-navy-800 text-xs font-semibold">${escapeHtml(g.kategori)}</span>
+                    </td>
+                    <td class="px-6 py-3 text-slate-600 text-xs font-medium">${escapeHtml(g.bertemu)}</td>
+                    <td class="px-6 py-3 text-slate-600 text-xs">${g.tanggal} <span class="font-bold text-slate-800">${g.jamMasuk}</span></td>
+                    <td class="px-6 py-3">
+                        ${g.status === 'Berkunjung'
+                            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Berkunjung</span>`
+                            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-check text-[10px]"></i>Selesai</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render Chart.js
+            const categories = ['Orang Tua/Wali', 'Dinas/Instansi', 'Alumni', 'Umum/Lainnya'];
+            const counts = categories.map(cat => guests.filter(g => g.kategori === cat).length);
+
+            const ctx = document.getElementById('kategoriChart').getContext('2d');
+            if (kategoriChartInstance) kategoriChartInstance.destroy();
+            kategoriChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Jumlah Tamu',
+                        data: counts,
+                        backgroundColor: ['#1e3a8a', '#0284c7', '#f59e0b', '#64748b'],
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        barThickness: 38
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, precision: 0 },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== CAMERA & PHOTO ====================
+        async function startCamera() {
+            const video = document.getElementById('camera-video');
+            const placeholder = document.getElementById('photo-placeholder');
+            const preview = document.getElementById('photo-preview');
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                video.srcObject = currentStream;
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                preview.classList.add('hidden');
+                document.getElementById('camera-initial-btns').classList.add('hidden');
+                document.getElementById('camera-active-btns').classList.remove('hidden');
+                document.getElementById('btn-remove-photo').classList.add('hidden');
+            } catch (err) {
+                showToast('Tidak dapat mengakses kamera. Gunakan fitur Unggah File.', 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(t => t.stop());
+                currentStream = null;
+            }
+            document.getElementById('camera-video').classList.add('hidden');
+            document.getElementById('camera-active-btns').classList.add('hidden');
+            document.getElementById('camera-initial-btns').classList.remove('hidden');
+            if (!capturedPhotoDataUrl) {
+                document.getElementById('photo-placeholder').classList.remove('hidden');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            const preview = document.getElementById('photo-preview');
+
+            // Resize to keep localStorage lightweight
+            const w = 320;
+            const h = (video.videoHeight / video.videoWidth) * w || 240;
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+
+            capturedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            preview.src = capturedPhotoDataUrl;
+            preview.classList.remove('hidden');
+            document.getElementById('photo-placeholder').classList.add('hidden');
+            document.getElementById('btn-remove-photo').classList.remove('hidden');
+            stopCamera();
+            showToast('Foto berhasil diambil!');
+        }
+
+        function handleFilePhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('camera-canvas');
+                    const maxW = 320;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    capturedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                    const preview = document.getElementById('photo-preview');
+                    preview.src = capturedPhotoDataUrl;
+                    preview.classList.remove('hidden');
+                    document.getElementById('photo-placeholder').classList.add('hidden');
+                    document.getElementById('btn-remove-photo').classList.remove('hidden');
+                    showToast('Foto berhasil diunggah!');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePhoto() {
+            capturedPhotoDataUrl = '';
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('photo-preview').src = '';
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('btn-remove-photo').classList.add('hidden');
+            document.getElementById('input-foto-file').value = '';
+        }
+
+        // ==================== SUBMIT FORM ====================
+        function handleGuestSubmit(e) {
+            e.preventDefault();
+            const now = new Date();
+            const today = getTodayISO();
+            const pad = n => String(n).padStart(2, '0');
+            const jamMasuk = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const seq = String(guests.length + 1).padStart(3, '0');
+            const id = `TM-${today.replace(/-/g, '')}-${seq}`;
+
+            const newGuest = {
+                id,
+                nama: document.getElementById('input-nama').value.trim(),
+                nik: document.getElementById('input-nik').value.trim(),
+                instansi: document.getElementById('input-instansi').value.trim(),
+                hp: document.getElementById('input-hp').value.trim(),
+                kategori: document.getElementById('input-kategori').value,
+                bertemu: document.getElementById('input-bertemu').value,
+                tujuan: document.getElementById('input-tujuan').value.trim(),
+                tanggal: today,
+                jamMasuk,
+                jamKeluar: '',
+                status: 'Berkunjung',
+                foto: capturedPhotoDataUrl
+            };
+
+            guests.unshift(newGuest);
+            saveGuests();
+            resetGuestForm();
+            renderDashboard();
+            showToast('Kunjungan berhasil dicatat!');
+            openDetailModal(newGuest.id);
+        }
+
+        function resetGuestForm() {
+            document.getElementById('guest-form').reset();
+            removePhoto();
+        }
+
+        // ==================== QR CODE REGISTRATION ====================
+        function generateRegistrationQR() {
+            const url = `${window.location.href.split('?')[0]}?mode=registrasi`;
+            document.getElementById('qr-link-input').value = url;
+
+            const container = document.getElementById('registration-qrcode');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: '#1e3a8a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            const posterContainer = document.getElementById('poster-qrcode');
+            posterContainer.innerHTML = '';
+            new QRCode(posterContainer, {
+                text: url,
+                width: 240,
+                height: 240,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function copyQrLink() {
+            const input = document.getElementById('qr-link-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Link registrasi berhasil disalin!');
+        }
+
+        function printQrPoster() {
+            generateRegistrationQR();
+            document.body.classList.add('printing-qr');
+            setTimeout(() => {
+                window.print();
+                document.body.classList.remove('printing-qr');
+            }, 250);
+        }
+
+        // ==================== RIWAYAT KUNJUNGAN ====================
+        function renderHistoryTable() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const date = document.getElementById('filter-date').value;
+            const kategori = document.getElementById('filter-kategori').value;
+
+            const filtered = guests.filter(g => {
+                const matchSearch = g.nama.toLowerCase().includes(search) ||
+                                    g.instansi.toLowerCase().includes(search) ||
+                                    g.tujuan.toLowerCase().includes(search);
+                const matchDate = !date || g.tanggal === date;
+                const matchKat = !kategori || g.kategori === kategori;
+                return matchSearch && matchDate && matchKat;
+            });
+
+            const tbody = document.getElementById('history-tbody');
+            const empty = document.getElementById('history-empty');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(g => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="px-4 py-3">
+                        <img src="${g.foto || getAvatarPlaceholder(g.nama)}" alt="${g.nama}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shadow-sm cursor-pointer" onclick="openDetailModal('${g.id}')">
+                    </td>
+                    <td class="px-4 py-3 text-xs whitespace-nowrap">
+                        <p class="font-semibold text-slate-800">${g.tanggal}</p>
+                        <p class="text-slate-500 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${g.jamMasuk} - ${g.jamKeluar || '...'}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                        <p class="font-bold text-navy-900">${escapeHtml(g.nama)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(g.instansi)}</p>
+                    </td>
+                    <td class="px-4 py-3 max-w-xs">
+                        <span class="inline-block px-2 py-0.5 rounded bg-sky-50 text-navy-800 text-[11px] font-semibold mb-1">${escapeHtml(g.kategori)}</span>
+                        <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(g.tujuan)}</p>
+                    </td>
+                    <td class="px-4 py-3 text-xs font-medium text-slate-700">${escapeHtml(g.bertemu)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        ${g.status === 'Berkunjung'
+                            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Berkunjung</span>`
+                            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"><i class="fa-solid fa-check text-[10px]"></i>Selesai</span>`
+                        }
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="openDetailModal('${g.id}')" title="Lihat Detail" class="w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 flex items-center justify-center transition">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                            ${g.status === 'Berkunjung' ? `
+                            <button onclick="checkoutGuest('${g.id}')" title="Checkout / Selesai" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition">
+                                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                            </button>` : ''}
+                            <button onclick="askDeleteGuest('${g.id}')" title="Hapus Data" class="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function resetHistoryFilter() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-kategori').value = '';
+            renderHistoryTable();
+        }
+
+        function checkoutGuest(id) {
+            const guest = guests.find(g => g.id === id);
+            if (!guest) return;
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            guest.jamKeluar = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            guest.status = 'Selesai';
+            saveGuests();
+            renderHistoryTable();
+            renderDashboard();
+            showToast(`${guest.nama} telah checkout (${guest.jamKeluar}).`);
+        }
+
+        function askDeleteGuest(id) {
+            deleteTargetId = id;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+            if (!deleteTargetId) return;
+            guests = guests.filter(g => g.id !== deleteTargetId);
+            saveGuests();
+            closeConfirmModal();
+            renderHistoryTable();
+            renderDashboard();
+            showToast('Data kunjungan berhasil dihapus.');
+        });
+
+        // ==================== DETAIL MODAL ====================
+        function openDetailModal(id) {
+            const g = guests.find(item => item.id === id);
+            if (!g) return;
+
+            document.getElementById('modal-guest-id').textContent = `ID: ${g.id}`;
+            document.getElementById('modal-foto').src = g.foto || getAvatarPlaceholder(g.nama);
+            document.getElementById('modal-nama').textContent = g.nama;
+            document.getElementById('modal-instansi').textContent = g.instansi;
+            document.getElementById('modal-hp').querySelector('span').textContent = g.hp || '-';
+            document.getElementById('modal-nik').textContent = g.nik || '-';
+            document.getElementById('modal-kategori').textContent = g.kategori;
+            document.getElementById('modal-masuk').textContent = `${g.tanggal}, ${g.jamMasuk} WIB`;
+            document.getElementById('modal-keluar').textContent = g.jamKeluar ? `${g.jamKeluar} WIB` : 'Masih berkunjung';
+            document.getElementById('modal-bertemu').textContent = g.bertemu;
+            document.getElementById('modal-tujuan').textContent = g.tujuan;
+
+            const badge = document.getElementById('modal-status-badge');
+            if (g.status === 'Berkunjung') {
+                badge.textContent = 'Sedang Berkunjung';
+                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5 bg-amber-100 text-amber-800';
+            } else {
+                badge.textContent = 'Kunjungan Selesai';
+                badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5 bg-emerald-100 text-emerald-800';
+            }
+
+            const qrBox = document.getElementById('modal-qrcode');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, { text: g.id, width: 72, height: 72, colorDark: '#1e3a8a', colorLight: '#ffffff' });
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== LAPORAN KUNJUNGAN ====================
+        function getFilteredReportGuests() {
+            const from = document.getElementById('report-date-from').value;
+            const to = document.getElementById('report-date-to').value;
+            return guests.filter(g => {
+                if (from && g.tanggal < from) return false;
+                if (to && g.tanggal > to) return false;
+                return true;
+            });
+        }
+
+        function renderReport() {
+            const from = document.getElementById('report-date-from').value;
+            const to = document.getElementById('report-date-to').value;
+            const periodLabel = document.getElementById('report-period-label');
+
+            if (from && to) periodLabel.textContent = `Periode: ${from} s.d. ${to}`;
+            else if (from) periodLabel.textContent = `Periode: Mulai ${from}`;
+            else if (to) periodLabel.textContent = `Periode: Sampai ${to}`;
+            else periodLabel.textContent = `Periode: Semua Data Kunjungan`;
+
+            const list = getFilteredReportGuests();
+            const tbody = document.getElementById('report-tbody');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="border border-black px-4 py-6 text-center text-slate-500">Tidak ada data kunjungan pada periode ini.</td></tr>`;
+            } else {
+                tbody.innerHTML = list.map((g, i) => `
+                    <tr>
+                        <td class="border border-black px-2 py-1.5 text-center">${i + 1}</td>
+                        <td class="border border-black px-2 py-1.5 text-center whitespace-nowrap">${g.tanggal}<br>${g.jamMasuk} - ${g.jamKeluar || '...'}</td>
+                        <td class="border border-black px-2.5 py-1.5 font-semibold">${escapeHtml(g.nama)}</td>
+                        <td class="border border-black px-2.5 py-1.5">${escapeHtml(g.instansi)}</td>
+                        <td class="border border-black px-2 py-1.5 text-center">${escapeHtml(g.kategori)}</td>
+                        <td class="border border-black px-2.5 py-1.5"><b>${escapeHtml(g.bertemu)}:</b> ${escapeHtml(g.tujuan)}</td>
+                        <td class="border border-black px-2 py-1.5 text-center">${g.status}</td>
+                    </tr>
+                `).join('');
+            }
+            document.getElementById('report-summary-text').textContent = `Total Kunjungan: ${list.length} orang`;
+            applySettingsToUI();
+        }
+
+        function resetReportDates() {
+            document.getElementById('report-date-from').value = '';
+            document.getElementById('report-date-to').value = '';
+            renderReport();
+        }
+
+        function exportToCSV() {
+            const list = getFilteredReportGuests();
+            if (list.length === 0) {
+                showToast('Tidak ada data untuk diekspor.', 'error');
+                return;
+            }
+            const headers = ['ID', 'Tanggal', 'Jam Masuk', 'Jam Keluar', 'Nama', 'NIK', 'Asal Instansi', 'No HP', 'Kategori', 'Bertemu', 'Tujuan', 'Status'];
+            const rows = list.map(g => [
+                g.id, g.tanggal, g.jamMasuk, g.jamKeluar || '-',
+                `"${g.nama.replace(/"/g, '""')}"`, `'${g.nik}`,
+                `"${g.instansi.replace(/"/g, '""')}"`, `'${g.hp}`,
+                g.kategori, g.bertemu, `"${g.tujuan.replace(/"/g, '""')}"`, g.status
+            ].join(','));
+            const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+            const link = document.createElement('a');
+            link.setAttribute('href', encodeURI(csv));
+            link.setAttribute('download', `Laporan_Buku_Tamu_SMAN1MB_${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        // ==================== PENGATURAN ====================
+        function applySettingsToUI() {
+            document.getElementById('sign-humas-nama').textContent = settings.humasNama;
+            document.getElementById('sign-humas-nip').textContent = settings.humasNip ? `NIP. ${settings.humasNip}` : '';
+            document.getElementById('sign-petugas-nama').textContent = settings.petugasNama;
+            document.getElementById('sign-petugas-nip').textContent = settings.petugasNip ? `NIP. ${settings.petugasNip}` : '';
+            document.getElementById('sidebar-petugas-nama').textContent = settings.petugasNama;
+            document.getElementById('kop-alamat').textContent = settings.sekolahAlamat;
+            document.getElementById('kop-kontak').textContent = settings.sekolahKontak;
+        }
+
+        function loadSettingsForm() {
+            document.getElementById('set-humas-nama').value = settings.humasNama;
+            document.getElementById('set-humas-nip').value = settings.humasNip;
+            document.getElementById('set-petugas-nama').value = settings.petugasNama;
+            document.getElementById('set-petugas-nip').value = settings.petugasNip;
+            document.getElementById('set-sekolah-alamat').value = settings.sekolahAlamat;
+            document.getElementById('set-sekolah-kontak').value = settings.sekolahKontak;
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            settings = {
+                humasNama: document.getElementById('set-humas-nama').value.trim(),
+                humasNip: document.getElementById('set-humas-nip').value.trim(),
+                petugasNama: document.getElementById('set-petugas-nama').value.trim(),
+                petugasNip: document.getElementById('set-petugas-nip').value.trim(),
+                sekolahAlamat: document.getElementById('set-sekolah-alamat').value.trim(),
+                sekolahKontak: document.getElementById('set-sekolah-kontak').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            applySettingsToUI();
+            showToast('Pengaturan pejabat & sekolah berhasil disimpan!');
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-red-400'
+                : 'fa-solid fa-circle-check text-gold-400';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            applySettingsToUI();
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Check if opened via QR Code link
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'registrasi') {
+                switchPage('registrasi');
+                switchRegTab('form');
+            } else {
+                switchPage('dashboard');
+            }
+        });
+    </script>
+</body>
+</html>
